@@ -20,7 +20,7 @@ jobs:
     steps:
       - name: Install Arch packaging tools
         run: |
-          pacman -Syu --noconfirm devtools pacman-contrib git openssh
+          pacman -Syu --noconfirm devtools nvchecker pacman-contrib git openssh
           useradd -m builder
           echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 
