@@ -1,0 +1,4 @@
+[allo-font]
+source = "git"
+git = "https://github.com/joshpuckett/allo.git"
+prefix = "v"
