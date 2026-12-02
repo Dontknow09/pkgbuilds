@@ -38,7 +38,7 @@ jobs:
             pkg="${dir%/}"
             echo "::group::Checking ${pkg}"
 
-            su builder -c "cd '$dir' && pkgctl version upgrade"
+            su builder -c "cd '$dir' && pkgctl version upgrade --verbose"
 
             if ! git diff --quiet -- "${dir}PKGBUILD" || [ "${{ github.event_name }}" != "schedule" ]; then
               rm -rf "/tmp/build-${pkg}"
