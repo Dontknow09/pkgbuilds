@@ -23,12 +23,13 @@ jobs:
           pacman -Syu --noconfirm devtools pacman-contrib git openssh
           useradd -m builder
           echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
-          chown -R builder:builder .
 
       - uses: actions/checkout@v4
 
       - name: Check, upgrade, and test-build changed packages
         run: |
+          git config --global --add safe.directory '*'
+          chown -R builder:builder .
           for dir in */; do
             [ -f "${dir}.nvchecker.toml" ] || continue
             pkg="${dir%/}"
@@ -36,7 +37,6 @@ jobs:
 
             su builder -c "cd '$dir' && pkgctl version upgrade"
 
-            # Only test-build and regenerate .SRCINFO if PKGBUILD changed (or on push/manual run)
             if ! git diff --quiet -- "${dir}PKGBUILD" || [ "${{ github.event_name }}" != "schedule" ]; then
               rm -rf "/tmp/build-${pkg}"
               cp -r "$dir" "/tmp/build-${pkg}"
@@ -51,13 +51,20 @@ jobs:
       - name: Commit updates to GitHub
         id: git_commit
         run: |
+          git config --global --add safe.directory '*'
+          if [ ! -d .git ]; then
+            git init -b main
+            git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@://github.com{{ github.repository }}.git"
+            git fetch origin main
+            git reset --mixed origin/main
+          fi
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "github-actions[bot]@://github.com"
           git add -A
           if ! git diff --cached --quiet; then
             echo "changed_files=$(git diff --cached --name-only | xargs)" >> "$GITHUB_OUTPUT"
             git commit -m "chore: auto-update PKGBUILDs"
-            git push
+            git push -u origin main
           fi
 
       - name: Push updated packages to AUR
