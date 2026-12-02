@@ -29,7 +29,10 @@ jobs:
       - name: Check, upgrade, and test-build changed packages
         run: |
           git config --global --add safe.directory '*'
-          chown -R builder:builder .
+          mkdir -p /home/builder/.config/nvchecker
+          printf '[keys]\ngithub = "%s"\n' "${{ secrets.GITHUB_TOKEN }}" > /home/builder/.config/nvchecker/keyfile.toml
+          chmod 600 /home/builder/.config/nvchecker/keyfile.toml
+          chown -R builder:builder /home/builder .
           for dir in */; do
             [ -f "${dir}.nvchecker.toml" ] || continue
             pkg="${dir%/}"
