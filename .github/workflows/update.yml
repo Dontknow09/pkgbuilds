@@ -18,14 +18,14 @@ jobs:
     env:
       NVCHECKER_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-
       - name: Install Arch packaging tools
         run: |
           pacman -Syu --noconfirm devtools pacman-contrib git openssh
           useradd -m builder
           echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
           chown -R builder:builder .
+
+      - uses: actions/checkout@v4
 
       - name: Check, upgrade, and test-build changed packages
         run: |
