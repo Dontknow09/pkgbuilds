@@ -15,8 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: archlinux:latest
-    env:
-      NVCHECKER_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Install Arch packaging tools
         run: |
@@ -33,22 +31,21 @@ jobs:
           printf '[keys]\ngithub = "%s"\n' "${{ secrets.GITHUB_TOKEN }}" > /home/builder/.config/nvchecker/keyfile.toml
           chmod 600 /home/builder/.config/nvchecker/keyfile.toml
           chown -R builder:builder /home/builder .
+
           for dir in */; do
             [ -f "${dir}.nvchecker.toml" ] || continue
             pkg="${dir%/}"
-            echo "::group::Checking ${pkg}"
+            echo "=== Checking ${pkg} ==="
 
-            su builder -c "cd '$dir' && pkgctl version upgrade --verbose"
+            sudo -u builder -H bash -c "cd '$dir' && pkgctl version upgrade --verbose"
 
             if ! git diff --quiet -- "${dir}PKGBUILD" || [ "${{ github.event_name }}" != "schedule" ]; then
               rm -rf "/tmp/build-${pkg}"
               cp -r "$dir" "/tmp/build-${pkg}"
               chown -R builder:builder "/tmp/build-${pkg}"
-              su builder -c "cd '/tmp/build-${pkg}' && makepkg -s --noconfirm && makepkg --printsrcinfo > .SRCINFO"
+              sudo -u builder -H bash -c "cd '/tmp/build-${pkg}' && makepkg -s --noconfirm && makepkg --printsrcinfo > .SRCINFO"
               cp "/tmp/build-${pkg}/.SRCINFO" "${dir}.SRCINFO"
             fi
-
-            echo "::endgroup::"
           done
 
       - name: Commit updates to GitHub
