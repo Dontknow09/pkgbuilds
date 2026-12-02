@@ -1,0 +1,4 @@
+[pancake-slicer-bin]
+source = "git"
+git = "https://github.com/ZimengXiong/PancakeSlicer.git"
+prefix = "v"

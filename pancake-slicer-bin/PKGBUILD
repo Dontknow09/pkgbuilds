@@ -1,0 +1,59 @@
+# Maintainer: Dontknow09
+pkgname=pancake-slicer-bin
+pkgver=0.5.8
+pkgrel=1
+pkgdesc="Self-hostable & Non-planar slicer"
+arch=('x86_64')
+url="https://github.com/ZimengXiong/PancakeSlicer"
+license=('AGPL-3.0-only')
+depends=(
+    'alsa-lib'
+    'at-spi2-core'
+    'cairo'
+    'dbus'
+    'expat'
+    'glib2'
+    'glibc'
+    'gtk3'
+    'hicolor-icon-theme'
+    'libcups'
+    'libgcc'
+    'libx11'
+    'libxcb'
+    'libxcomposite'
+    'libxdamage'
+    'libxext'
+    'libxfixes'
+    'libxkbcommon'
+    'libxrandr'
+    'mesa'
+    'nspr'
+    'nss'
+    'pango'
+    'systemd-libs'
+)
+optdepends=(
+    'python: calibration and profile helper scripts'
+    'python-numpy: calibration mesh generation scripts'
+)
+provides=('pancake-slicer')
+conflicts=('pancake-slicer')
+source=("PancakeSlicer-$pkgver-linux-amd64.deb::$url/releases/download/v$pkgver/PancakeSlicer-$pkgver-linux-amd64.deb")
+sha256sums=('e47a6ad7d0d96b1dd5e5ef70e3b6e8746e9e391128cd5d79c87b31237ed540d7')
+options=(!strip)
+
+package() {
+    bsdtar -xf "${srcdir}/data.tar.xz"
+
+    install -dm755 "${pkgdir}/opt"
+    cp -a  "${srcdir}/opt/PancakeSlicer" "${pkgdir}/opt/"
+    chmod -R go-w "${pkgdir}/opt/PancakeSlicer"
+    chmod 4755 "${pkgdir}/opt/PancakeSlicer/chrome-sandbox"
+
+    install -dm755 "${pkgdir}/usr/bin"
+    ln -s /opt/PancakeSlicer/pancakeslicer "${pkgdir}/usr/bin/pancakeslicer"
+
+    install -Dm644 "${srcdir}/usr/share/icons/hicolor/1024x1024/apps/pancakeslicer.png" "${pkgdir}/usr/share/icons/hicolor/1024x1024/apps/pancakeslicer.png"
+    install -Dm644 "${srcdir}/usr/share/applications/pancakeslicer.desktop" "${pkgdir}/usr/share/applications/pancakeslicer.desktop"
+}
+
