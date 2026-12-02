@@ -1,0 +1,17 @@
+pkgbase = allo-font
+	pkgdesc = Allo is your friendly neighborhood typeface, free and open source
+	pkgver = 1.2.3
+	pkgrel = 1
+	url = https://github.com/joshpuckett/allo
+	arch = any
+	license = OFL-1.1-RFN
+	source = Allo-1.2.3.zip::https://github.com/joshpuckett/allo/releases/download/v1.2.3/Allo-1.2.3.zip
+	sha256sums = 71f68f49bd98fdf3aeb7eccb85961e765ad7969d16782daeafd331ed9bd78d4a
+
+pkgname = otf-allo
+	pkgdesc = Allo is your friendly neighborhood typeface, free and open source (static OTF)
+	provides = ttf-font
+
+pkgname = ttf-allo-variable
+	pkgdesc = Allo is your friendly neighborhood typeface, free and open source (variable TTF)
+	provides = ttf-font
