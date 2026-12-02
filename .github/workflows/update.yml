@@ -61,11 +61,11 @@ jobs:
           fi
 
       - name: Push updated packages to AUR
-        if: ${{ secrets.AUR_SSH_PRIVATE_KEY != '' && steps.git_commit.outputs.changed_files != '' }}
         env:
           AUR_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
           AUR_USER: ${{ vars.AUR_GIT_NAME || github.actor }}
-          AUR_EMAIL: ${{ secrets.AUR_GIT_EMAIL || format('{0}@users.noreply.github.com', github.actor) }}
+          AUR_EMAIL: ${{ secrets.AUR_GIT_EMAIL || format('{0}@://github.com', github.actor) }}
+        if: ${{ env.AUR_KEY != '' && steps.git_commit.outputs.changed_files != '' }}
         run: |
           mkdir -p ~/.ssh
           echo "$AUR_KEY" > ~/.ssh/aur
