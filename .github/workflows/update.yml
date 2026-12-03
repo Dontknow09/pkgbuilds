@@ -2,7 +2,7 @@ name: Auto-Update PKGBUILDs
 
 on:
   schedule:
-    - cron: '0 */6 * * *' # Every 6 hours
+    - cron: '42 */6 * * *' # Runs at :42 past 00:00, 06:00, 12:00, and 18:00 UTC
   push:
     branches: [ main ]
   workflow_dispatch:
@@ -85,7 +85,7 @@ jobs:
           for dir in */; do
             [ -f "${dir}.nvchecker.toml" ] || continue
             pkg="${dir%/}"
-            if echo "${{ steps.git_commit.outputs.changed_files }}" | grep -q "^${pkg}/"; then
+            if echo "${{ steps.git_commit.outputs.changed_files }}" | grep -qE "(^| )${pkg}/"; then
               git clone "ssh://aur@aur.archlinux.org/${pkg}.git" "/tmp/aur-${pkg}"
               cp "${dir}PKGBUILD" "${dir}.SRCINFO" "/tmp/aur-${pkg}/"
               cd "/tmp/aur-${pkg}"
