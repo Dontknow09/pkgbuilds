@@ -1,0 +1,15 @@
+pkgname=dontknow09-keyring
+pkgver=20261204
+pkgrel=1
+pkgdesc="Keyring"
+arch=(any)
+url="https://github.com/Dontknow09/pkgbuilds"
+license=('ISC')
+source=(public.gpg)
+sha256sums=(SKIP)
+
+package() {
+  install=dontknow09-keyring.install
+  install -dm 7555 "${pkgdir}/usr/share/dontknow09-keyring"
+  install -Dm755 "public.gpg" "${pkgdir}/usr/share/dontknow09-keyring/public.gpg"
+}
