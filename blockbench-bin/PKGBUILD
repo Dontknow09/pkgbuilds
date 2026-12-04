@@ -1,0 +1,62 @@
+# Maintainer: txtsd <aur.archlinux@ihavea.quest>
+# Maintainer: Atakku <atakkudev@gmail.com>
+# Maintainer: Dontknow09
+# Automated PKGBUILD: https://github.com/Dontknow09/pkgbuilds
+
+pkgname=blockbench-bin
+pkgver=5.2.4
+pkgrel=1
+pkgdesc='A low-poly 3D model editor'
+arch=('x86_64')
+url='https://blockbench.net'
+license=('GPL-3.0-or-later')
+depends=(
+  alsa-lib
+  at-spi2-core
+  cairo
+  dbus
+  expat
+  gcc-libs
+  glib2
+  glibc
+  gtk3
+  hicolor-icon-theme
+  imlib2
+  libcups
+  libdrm
+  libx11
+  libxcb
+  libxcomposite
+  libxdamage
+  libxext
+  libxfixes
+  libxkbcommon
+  libxrandr
+  mesa
+  nspr
+  nss
+  pango
+)
+provides=("blockbench")
+conflicts=("blockbench")
+options=(!strip)
+source=("Blockbench_${pkgver}.deb::https://github.com/JannisX11/blockbench/releases/download/v${pkgver}/Blockbench_${pkgver}.deb")
+sha256sums=('fa41d45ef9f8936c99ad7b3777d2e37a0ea30c342914f6c8966d42b6183887a1')
+
+package() {
+  bsdtar -xf "${srcdir}/data.tar.xz"
+
+  install -dm755 "${pkgdir}/opt"
+
+  cp -a "${srcdir}/opt/Blockbench" "${pkgdir}/opt/blockbench"
+
+  install -Dm644 "${srcdir}/usr/share/applications/net.blockbench.blockbench.desktop" "${pkgdir}/usr/share/applications/net.blockbench.blockbench.desktop"
+
+  sed -i "s:/opt/Blockbench:/opt/blockbench:" "${pkgdir}/usr/share/applications/net.blockbench.blockbench.desktop"
+  sed -i 's|Icon=blockbench|Icon=/usr/share/icons/hicolor/1024x1024/apps/blockbench.png|g' "${pkgdir}/usr/share/applications/net.blockbench.blockbench.desktop"
+
+  install -Dm644 "${srcdir}/usr/share/icons/hicolor/1024x1024/apps/blockbench.png" "${pkgdir}/usr/share/icons/hicolor/1024x1024/apps/blockbench.png"
+
+  install -dm755 "${pkgdir}/usr/bin"
+  ln -s "${pkgdir}/opt/blockbench/blockbench" "${pkgdir}/usr/bin/blockbench"
+}

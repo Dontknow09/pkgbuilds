@@ -1,4 +1,6 @@
 # Maintainer: Dontknow09
+# Automated PKGBUILD: https://github.com/Dontknow09/pkgbuilds
+
 pkgname=pancake-slicer-bin
 pkgver=0.5.11
 pkgrel=1
@@ -54,6 +56,7 @@ package() {
     ln -s /opt/PancakeSlicer/pancakeslicer "${pkgdir}/usr/bin/pancakeslicer"
 
     install -Dm644 "${srcdir}/usr/share/icons/hicolor/1024x1024/apps/pancakeslicer.png" "${pkgdir}/usr/share/icons/hicolor/1024x1024/apps/pancakeslicer.png"
+    sed -i 's|Icon=pancakeslicer|Icon=/usr/share/icons/hicolor/1024x1024/apps/pancakeslicer.png|g' "${srcdir}/usr/share/applications/pancakeslicer.desktop"
     install -Dm644 "${srcdir}/usr/share/applications/pancakeslicer.desktop" "${pkgdir}/usr/share/applications/pancakeslicer.desktop"
 }
 
