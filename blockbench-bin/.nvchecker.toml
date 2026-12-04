@@ -1,0 +1,4 @@
+[blockbench-bin]
+source = "git"
+git = "https://github.com/JannisX11/blockbench.git"
+prefix = "v"

@@ -1,3 +1,6 @@
+# Maintainer: Dontknow09
+# Automated PKGBUILD: https://github.com/Dontknow09/pkgbuilds
+
 pkgbase=allo-font
 pkgname=('otf-allo' 'ttf-allo-variable')
 pkgver=1.2.3
