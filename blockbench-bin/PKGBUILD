@@ -1,7 +1,8 @@
 # Maintainer: txtsd <aur.archlinux@ihavea.quest>
 # Maintainer: Atakku <atakkudev@gmail.com>
 # Maintainer: Dontknow09
-# Automated PKGBUILD: https://github.com/Dontknow09/pkgbuilds
+# Fixed to add icon and follow arch packaging guides more
+# Automated on: https://github.com/Dontknow09/pkgbuilds
 
 pkgname=blockbench-bin
 pkgver=5.2.4
