@@ -14,52 +14,126 @@ jobs:
   update:
     runs-on: ubuntu-latest
     container:
-      image: archlinux:latest
+      image: archlinux:base-devel
     env:
       TERM: xterm
     steps:
       - name: Install Arch packaging tools
         run: |
-          pacman -Syu --noconfirm devtools nvchecker pacman-contrib base-devel git openssh
+          pacman -Syu --noconfirm devtools nvchecker pacman-contrib base-devel git openssh github-cli namcap gnupg
           useradd -m builder
           echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 
       - uses: actions/checkout@v4
 
-      - name: Check, upgrade, and test-build changed packages
+      - name: Setup directory
         run: |
-          git config --global --add safe.directory '*'
+          git config --system --add safe.directory '*'
           mkdir -p /home/builder/.config/nvchecker
           printf '[keys]\ngithub = "%s"\n' "${{ secrets.GITHUB_TOKEN }}" > /home/builder/.config/nvchecker/keyfile.toml
           chmod 600 /home/builder/.config/nvchecker/keyfile.toml
           chown -R builder:builder /home/builder .
 
+      - name: Check and upgrade updated packages
+        run: |
           for dir in */; do
             [ -f "${dir}.nvchecker.toml" ] || continue
             pkg="${dir%/}"
             echo "=== Checking ${pkg} ==="
 
             sudo -u builder -H bash -c "cd '$dir' && pkgctl version upgrade --verbose"
+          done
 
-            if ! git diff --quiet -- "${dir}PKGBUILD" || [ "${{ github.event_name }}" != "schedule" ]; then
-              rm -rf "/tmp/build-${pkg}"
-              cp -r "$dir" "/tmp/build-${pkg}"
-              chown -R builder:builder "/tmp/build-${pkg}"
-              sudo -u builder -H bash -c "cd '/tmp/build-${pkg}' && makepkg -s --noconfirm && makepkg --printsrcinfo > .SRCINFO"
-              cp "/tmp/build-${pkg}/.SRCINFO" "${dir}.SRCINFO"
+      - name: Build, test and update repo
+        env:
+          REPO_NAME: dontknow09
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          shopt -s nullglob
+          mkdir -p /repo
+          chown -R builder:builder /repo
+
+          
+          echo "$GPG_PRIVATE_KEY" | sudo -u builder -H gpg --batch --import
+          GPG_KEY_ID=$(sudo -u builder -H gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
+
+          TAG="repo-x86_64"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "Pacman Repository (x86_64)" --notes "Auto-built Pacman repository"
+          
+          gh release download "$TAG" --dir /repo --pattern "*.pkg.tar.zst*" || true
+          chown -R builder:builder /repo
+
+          for dir in */; do
+            [ -f "${dir}PKGBUILD" ] || continue
+            pkg="${dir%/}"
+
+            TARGET_PKGS=$(sudo -u builder -H bash -c "cd '$dir' && PKGDEST=/repo makepkg --packagelist")
+            NEED_BUILD=false
+            for target in $TARGET_PKGS; do
+              if [ ! -f "$target" ] || [ ! -f "${target}.sig" ]; then
+                NEED_BUILD=true
+              fi
+            done
+
+            if [ "$NEED_BUILD" = "false" ]; then
+              echo "=== Skipping ${pkg} (already up to date in release) ==="
+              continue
+            fi
+
+            echo "=== Building ${pkg} ==="
+            rm -rf "/tmp/build-${pkg}"
+            cp -r "$dir" "/tmp/build-${pkg}"
+            chown -R builder:builder "/tmp/build-${pkg}"
+
+            sudo -u builder -H bash -c "
+              set -e
+              cd '/tmp/build-${pkg}'
+              PKGDEST=/repo makepkg -s --noconfirm --sign --key '$GPG_KEY_ID'
+              makepkg --printsrcinfo > .SRCINFO
+            "
+
+            cp "/tmp/build-${pkg}/.SRCINFO" "${dir}.SRCINFO"
+            chown builder:builder "${dir}.SRCINFO"
+
+            for target in $TARGET_PKGS; do
+              namcap "$target" || true
+            done
+          done
+
+          sudo -u builder -H bash -c "
+            set -e
+            shopt -s nullglob
+            cd /repo
+            paccache -rk1 -c .
+            rm -f '${REPO_NAME}.db'* '${REPO_NAME}.files'*
+
+            pkgs=(*.pkg.tar.zst)
+            if [ \${#pkgs[@]} -gt 0 ]; then
+              repo-add --sign --key '$GPG_KEY_ID' '${REPO_NAME}.db.tar.gz' \"\${pkgs[@]}\"
+              rm -f '${REPO_NAME}.db' '${REPO_NAME}.files'
+              cp '${REPO_NAME}.db.tar.gz' '${REPO_NAME}.db'
+              cp '${REPO_NAME}.files.tar.gz' '${REPO_NAME}.files'
+            fi
+          "
+
+          repo_files=(/repo/*)
+          if [ ${#repo_files[@]} -gt 0 ]; then
+            gh release upload "$TAG" /repo/* --clobber
+          fi
+
+          REMOTE_ASSETS=$(gh release view "$TAG" --json assets -q '.assets[].name')
+          for asset in $REMOTE_ASSETS; do
+            if [ ! -f "/repo/${asset}" ]; then
+              echo "Deleting stale asset from release: ${asset}"
+              gh release delete-asset "$TAG" "$asset" --yes
             fi
           done
 
       - name: Commit updates to GitHub
         id: git_commit
         run: |
-          git config --global --add safe.directory '*'
-          if [ ! -d .git ]; then
-            git init -b main
-            git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@://github.com{{ github.repository }}.git"
-            git fetch origin main
-            git reset --mixed origin/main
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
@@ -69,134 +143,4 @@ jobs:
             git push -u origin main
           fi
 
-      - name: Push updated packages to AUR
-        env:
-          AUR_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
-          AUR_USER: ${{ vars.AUR_GIT_NAME || github.actor }}
-          AUR_EMAIL: ${{ secrets.AUR_GIT_EMAIL || format('{0}@://github.com', github.actor) }}
-        if: ${{ env.AUR_KEY != '' && steps.git_commit.outputs.changed_files != '' }}
-        run: |
-          mkdir -p ~/.ssh
-          echo "$AUR_KEY" > ~/.ssh/aur
-          chmod 600 ~/.ssh/aur
-          ssh-keyscan -H aur.archlinux.org >> ~/.ssh/known_hosts
-          export GIT_SSH_COMMAND="ssh -i ~/.ssh/aur"
-
-          for dir in */; do
-            [ -f "${dir}.nvchecker.toml" ] || continue
-            pkg="${dir%/}"
-            if echo "${{ steps.git_commit.outputs.changed_files }}" | grep -qE "(^| )${pkg}/"; then
-              git clone "ssh://aur@aur.archlinux.org/${pkg}.git" "/tmp/aur-${pkg}"
-              cp "${dir}PKGBUILD" "${dir}.SRCINFO" "/tmp/aur-${pkg}/"
-              cd "/tmp/aur-${pkg}"
-              git config user.name "$AUR_USER"
-              git config user.email "$AUR_EMAIL"
-              git add PKGBUILD .SRCINFO
-              git diff --cached --quiet || (git commit -m "Update to $(grep -m1 '^pkgver=' PKGBUILD | cut -d= -f2)" && git push)
-              cd -
-            fi
-          done
-  
-  build-repo:
-    needs: update
-    runs-on: ubuntu-latest
-    container:
-      image: archlinux:latest
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [ x86_64, x86_64_v3 ]
-    env:
-      TERM: xterm
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-    steps:
-      - name: Install build tools & GitHub CLI
-        run: |
-          pacman -Syu --noconfirm devtools pacman-contrib base-devel git github-cli gnupg
-          useradd -m builder
-          echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
-
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-
-      - name: Setup GPG & download existing release packages
-        run: |
-          mkdir -p /repo
-          chown -R builder:builder /repo .
-
-          echo "$GPG_PRIVATE_KEY" | sudo -u builder gpg --batch --import
-          GPG_KEY_ID=$(sudo -u builder gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
-          echo "GPG_KEY_ID=${GPG_KEY_ID}" >> "$GITHUB_ENV"
-
-          TAG="repo-${{ matrix.arch }}"
-          gh release view "$TAG" >/dev/null 2>&1 || \
-            gh release create "$TAG" --title "Pacman Repository (${{ matrix.arch }})" --notes "Automatiskt byggt pacman-repo för ${{ matrix.arch }}"
-
-          if [ "${{ inputs.force_rebuild }}" != "true" ]; then
-            gh release download "$TAG" --dir /repo --pattern "*.pkg.tar.zst*" || true
-            chown -R builder:builder /repo
-          fi
-
-      - name: Build missing or updated packages (${{ matrix.arch }})
-        run: |
-          ARCH="${{ matrix.arch }}"
-          MAKEPKG_CONF="/usr/share/devtools/makepkg.conf.d/${ARCH}.conf"
-          [ -f "$MAKEPKG_CONF" ] || MAKEPKG_CONF="/usr/share/devtools/makepkg-${ARCH}.conf"
-
-          EXTRA_FLAGS=""
-          [ "$ARCH" = "x86_64_v3" ] && EXTRA_FLAGS="-A"
-
-          for dir in */; do
-            [ -f "${dir}PKGBUILD" ] || continue
-            pkg="${dir%/}"
-
-            TARGET_PKGS=$(sudo -u builder PKGDEST=/repo makepkg --config "$MAKEPKG_CONF" --packagelist -p "${dir}PKGBUILD")
-            NEED_BUILD=false
-            for target in $TARGET_PKGS; do
-              if [ ! -f "$target" ] || [ ! -f "${target}.sig" ]; then
-                NEED_BUILD=true
-              fi
-            done
-
-            if [ "$NEED_BUILD" = "false" ]; then
-              echo "=== Hoppar över ${pkg} (redan aktuell i release) ==="
-              continue
-            fi
-
-            echo "=== Bygger ${pkg} för ${ARCH} ==="
-            rm -rf "/tmp/build-${pkg}"
-            cp -r "$dir" "/tmp/build-${pkg}"
-            chown -R builder:builder "/tmp/build-${pkg}"
-
-            sudo -u builder -H bash -c "
-              cd '/tmp/build-${pkg}'
-              PKGDEST=/repo makepkg --config '$MAKEPKG_CONF' $EXTRA_FLAGS -s --noconfirm --sign --key '$GPG_KEY_ID'
-            "
-          done
-
-          paccache -rk1 -c /repo
-          chown -R builder:builder /repo
-
-      - name: Update repository database & sync to GitHub Release
-        run: |
-          TAG="repo-${{ matrix.arch }}"
-
-          sudo -u builder bash -c "
-            cd /repo
-            rm -f ${REPO_NAME}.db* ${REPO_NAME}.files*
-            repo-add --sign --key '$GPG_KEY_ID' '${REPO_NAME}.db.tar.gz' *.pkg.tar.zst
-          "
-
-          gh release upload "$TAG" /repo/* --clobber
-
-          # Ta bort inaktuella filer från GitHub Release som paccache har rensat lokalt
-          REMOTE_ASSETS=$(gh release view "$TAG" --json assets -q '.assets[].name')
-          for asset in $REMOTE_ASSETS; do
-            if [ ! -f "/repo/${asset}" ]; then
-              echo "Tar bort gammal asset från release: ${asset}"
-              gh release delete-asset "$TAG" "$asset" --yes
-            fi
-          done
-
+# Push to aur once I got an aur sponsor or my own account unless they mirror it themselves
