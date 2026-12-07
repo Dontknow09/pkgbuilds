@@ -1,0 +1,12 @@
+pkgbase = dontknow09-keyring
+	pkgdesc = Keyring
+	pkgver = 20261204
+	pkgrel = 1
+	url = https://github.com/Dontknow09/pkgbuilds
+	arch = any
+	license = ISC
+	source = public.gpg
+	sha256sums = SKIP
+
+pkgname = dontknow09-keyring
+	install = dontknow09-keyring.install
