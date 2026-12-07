@@ -90,7 +90,7 @@ jobs:
             sudo -u builder -H bash -c "
               set -e
               cd '/tmp/build-${pkg}'
-              PKGDEST=/repo makepkg -s --noconfirm --sign --key '$GPG_KEY_ID'
+              PKGDEST=/repo makepkg -sf --noconfirm --sign --key '$GPG_KEY_ID'
               makepkg --printsrcinfo > .SRCINFO
             "
 
