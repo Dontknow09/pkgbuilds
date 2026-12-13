@@ -1,10 +1,10 @@
 pkgname=dontknow09-keyring
-pkgver=20261204
+pkgver=20261212
 pkgrel=1
 pkgdesc="Keyring"
 arch=(any)
 url="https://github.com/Dontknow09/pkgbuilds"
-license=('ISC')
+license=('MIT')
 source=(public.gpg)
 sha256sums=(SKIP)
 
