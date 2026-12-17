@@ -1,6 +1,6 @@
 pkgbase = pancake-slicer-bin
 	pkgdesc = Self-hostable & Non-planar slicer
-	pkgver = 0.5.14
+	pkgver = 0.5.15
 	pkgrel = 1
 	url = https://github.com/ZimengXiong/PancakeSlicer
 	arch = x86_64
@@ -34,7 +34,7 @@ pkgbase = pancake-slicer-bin
 	provides = pancake-slicer
 	conflicts = pancake-slicer
 	options = !strip
-	source = PancakeSlicer-0.5.14-linux-amd64.deb::https://github.com/ZimengXiong/PancakeSlicer/releases/download/v0.5.14/PancakeSlicer-0.5.14-linux-amd64.deb
-	sha256sums = 0892e2af0aaa3ae6cc29361ded1f069db63644956ecc3bd1878661655db78bd9
+	source = PancakeSlicer-0.5.15-linux-amd64.deb::https://github.com/ZimengXiong/PancakeSlicer/releases/download/v0.5.15/PancakeSlicer-0.5.15-linux-amd64.deb
+	sha256sums = f00747c9e91972d288d1e3388d654efbcb5c076fd44d03790abae0174d0029d9
 
 pkgname = pancake-slicer-bin

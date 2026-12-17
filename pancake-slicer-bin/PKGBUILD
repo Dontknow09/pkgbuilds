@@ -2,7 +2,7 @@
 # Automated PKGBUILD: https://github.com/Dontknow09/pkgbuilds
 
 pkgname=pancake-slicer-bin
-pkgver=0.5.14
+pkgver=0.5.15
 pkgrel=1
 pkgdesc="Self-hostable & Non-planar slicer"
 arch=('x86_64')
@@ -41,7 +41,7 @@ optdepends=(
 provides=('pancake-slicer')
 conflicts=('pancake-slicer')
 source=("PancakeSlicer-$pkgver-linux-amd64.deb::$url/releases/download/v$pkgver/PancakeSlicer-$pkgver-linux-amd64.deb")
-sha256sums=('0892e2af0aaa3ae6cc29361ded1f069db63644956ecc3bd1878661655db78bd9')
+sha256sums=('f00747c9e91972d288d1e3388d654efbcb5c076fd44d03790abae0174d0029d9')
 options=(!strip)
 
 package() {
