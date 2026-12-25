@@ -15,7 +15,6 @@ sudo pacman-key --lsign-key 404487C468055C36D1697CA91BABAB3C7B3A82EC
 Then you have to add the following to the bottom of `/etc/pacman.conf`:
 ```ini
 [dontknow09]
-SigLevel = Required
 Server = https://github.com/Dontknow09/pkgbuilds/releases/download/repo-x86_64
 ```
 (if you also have `chaotic-aur` installed I recommend you place this repo above chaotic as I have fixed override pkgbuilds in this repo that chaotic might overshadow unless prefixed)
@@ -69,6 +68,6 @@ You will be asked to provide proof that you own the upstream project repo and if
 ## How it works
 The repo has a workflow that is scheduled to run 42 minutes past every 6 hours. When that happens, the workflow:
 1. Checks each package for upstream updates using official arch repo tools including `nvchecker` and `pkgctl`
-2. Signs and builds the updated packages into the github release for easier end user usage while the aur registration is down
+2. Signs and builds the updated packages into the github release for easier installation
 3. Pushes the updated package metadata back to this repo
 4. (Later) pushes those same edits to the aur

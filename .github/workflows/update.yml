@@ -17,6 +17,7 @@ jobs:
       image: archlinux:base-devel
     env:
       TERM: xterm
+      PACKAGER: "Dontknow09 <ebce06ow7@mozmail.com>"
     steps:
       - name: Install Arch packaging tools
         run: |
