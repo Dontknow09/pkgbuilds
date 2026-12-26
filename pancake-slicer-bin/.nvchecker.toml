@@ -3,5 +3,5 @@ source = "github"
 github = "ZimengXiong/PancakeSlicer"
 use_max_release = true
 include_prereleases = true
-include_assets = ".*\\.deb$"
+exclude_regex = ".*-dev.*"
 prefix = "v"
