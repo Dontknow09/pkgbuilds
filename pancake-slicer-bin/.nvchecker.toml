@@ -1,4 +1,7 @@
 [pancake-slicer-bin]
-source = "git"
-git = "https://github.com/ZimengXiong/PancakeSlicer.git"
+source = "github"
+github = "ZimengXiong/PancakeSlicer"
+use_max_release = true
+include_prereleases = true
+include_assets = ".*\\.deb$"
 prefix = "v"
