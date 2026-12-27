@@ -5,7 +5,7 @@ pkgname=pancake-slicer-bin
 pkgver=0.6.0
 pkgrel=1
 pkgdesc="Self-hostable & Non-planar slicer"
-arch=('x86_64')
+arch=('x86_64' 'aarch64')
 url="https://github.com/ZimengXiong/PancakeSlicer"
 license=('AGPL-3.0-only')
 depends=(
@@ -40,8 +40,10 @@ optdepends=(
 )
 provides=('pancake-slicer')
 conflicts=('pancake-slicer')
-source=("PancakeSlicer-$pkgver-linux-amd64.deb::$url/releases/download/v$pkgver/PancakeSlicer-$pkgver-linux-amd64.deb")
-sha256sums=('06ba214f87ea551e9ad65e72c07f0d33aa97189aeb50cdfffdf48e8f6d6cec9a')
+source_x86_64=("PancakeSlicer-$pkgver-linux-amd64.deb::$url/releases/download/v$pkgver/PancakeSlicer-$pkgver-linux-amd64.deb")
+source_aarch64=("PancakeSlicer-$pkgver-linux-arm64.deb::$url/releases/download/v$pkgver/PancakeSlicer-$pkgver-linux-arm64.deb")
+sha256sums_x86_64=('06ba214f87ea551e9ad65e72c07f0d33aa97189aeb50cdfffdf48e8f6d6cec9a')
+sha256sums_aarch64=('47e1cca9362ab256c01781301e5a61f6d8d40ab29740ab4d6d43d7aa7d21dd85')
 options=(!strip)
 
 package() {
