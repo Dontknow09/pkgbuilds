@@ -1,6 +1,6 @@
 pkgbase = pancake-slicer-bin
 	pkgdesc = Self-hostable & Non-planar slicer
-	pkgver = 0.6.0
+	pkgver = 0.6.5
 	pkgrel = 1
 	url = https://github.com/ZimengXiong/PancakeSlicer
 	arch = x86_64
@@ -35,9 +35,9 @@ pkgbase = pancake-slicer-bin
 	provides = pancake-slicer
 	conflicts = pancake-slicer
 	options = !strip
-	source_x86_64 = PancakeSlicer-0.6.0-linux-amd64.deb::https://github.com/ZimengXiong/PancakeSlicer/releases/download/v0.6.0/PancakeSlicer-0.6.0-linux-amd64.deb
-	sha256sums_x86_64 = 06ba214f87ea551e9ad65e72c07f0d33aa97189aeb50cdfffdf48e8f6d6cec9a
-	source_aarch64 = PancakeSlicer-0.6.0-linux-arm64.deb::https://github.com/ZimengXiong/PancakeSlicer/releases/download/v0.6.0/PancakeSlicer-0.6.0-linux-arm64.deb
-	sha256sums_aarch64 = 47e1cca9362ab256c01781301e5a61f6d8d40ab29740ab4d6d43d7aa7d21dd85
+	source_x86_64 = PancakeSlicer-0.6.5-linux-amd64.deb::https://github.com/ZimengXiong/PancakeSlicer/releases/download/v0.6.5/PancakeSlicer-0.6.5-linux-amd64.deb
+	sha256sums_x86_64 = 004b7cad8e191e9d0ac92bf03c1d26facf176656550708a59014030c874bfabb
+	source_aarch64 = PancakeSlicer-0.6.5-linux-arm64.deb::https://github.com/ZimengXiong/PancakeSlicer/releases/download/v0.6.5/PancakeSlicer-0.6.5-linux-arm64.deb
+	sha256sums_aarch64 = 34d75cab368654508229f6ba7d91fec0a14f65a62e3aaf0ac21234594c253f5e
 
 pkgname = pancake-slicer-bin
